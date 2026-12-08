@@ -108,7 +108,7 @@ body{font-family:'Barlow',sans-serif;background:var(--cream);color:var(--text);m
 .last-hint span{color:var(--sd);font-weight:500;}
 
 .exc-sets{padding:0 13px 11px;}
-.set-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.set-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;scroll-margin-top:150px;scroll-margin-bottom:110px;}
 .snr{font-size:11px;color:var(--tl);width:15px;text-align:right;flex-shrink:0;}
 .sinp{border:1.5px solid var(--border);border-radius:9px;padding:7px 5px;text-align:center;font-family:'Oswald',serif;font-size:18px;color:var(--text);background:var(--cream);outline:none;flex:1;min-width:0;}
 .sinp:focus{border-color:var(--rose);}
@@ -213,7 +213,7 @@ body{font-family:'Barlow',sans-serif;background:var(--cream);color:var(--text);m
 #pe-list{max-height:55vh;overflow-y:auto;}
 
 /* PAUSE OVERLAY */
-.pause-ov{display:none;position:fixed;inset:0;z-index:100;background:rgba(8,9,11,.72);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;}
+.pause-ov{display:none;position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:100;background:rgba(8,9,11,.72);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;}
 .pause-ov.on{display:flex;}
 .pause-sheet{background:var(--white);border-radius:10px 10px 0 0;width:100%;max-width:500px;padding:26px 22px 48px;text-align:center;animation:su .3s cubic-bezier(.34,1.56,.64,1);}
 @keyframes su{from{transform:translateY(60px);opacity:0;}to{transform:translateY(0);opacity:1;}}
@@ -227,7 +227,7 @@ body{font-family:'Barlow',sans-serif;background:var(--cream);color:var(--text);m
 .p-add{flex:1;padding:12px;border:1.5px solid var(--rose);border-radius:5px;background:var(--rl);font-family:'Barlow',sans-serif;font-size:13px;color:var(--rd);cursor:pointer;}
 
 /* MODALS */
-.modal-ov{display:none;position:fixed;inset:0;z-index:200;background:rgba(8,9,11,.72);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;}
+.modal-ov{display:none;position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:200;background:rgba(8,9,11,.72);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;}
 .modal-ov.on{display:flex;}
 .msheet{background:var(--white);border-radius:10px 10px 0 0;width:100%;max-width:500px;padding:26px 22px 48px;animation:su .3s cubic-bezier(.34,1.56,.64,1);}
 .m-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
@@ -1618,10 +1618,10 @@ function renderExCard(idx, nc) {
   const rows = ex.sets.map((s,si)=>`
     <div class="set-row" id="sr-${idx}-${si}">
       <span class="snr">${si+1}</span>
-      <input class="sinp${s.done?' faded':''}" type="number" step="${tm?'1':'0.5'}"
+      <input class="sinp${s.done?' faded':''}" type="text" inputmode="decimal" enterkeyhint="done"
         value="${s.weight||''}" placeholder="${tm?'Min':'0'}" onchange="updSet(${idx},${si},'weight',this.value)">
       <span class="sx">${tm?'min :':'kg ×'}</span>
-      <input class="sinp${s.done?' faded':''}" type="number"
+      <input class="sinp${s.done?' faded':''}" type="text" inputmode="numeric" enterkeyhint="done"
         value="${s.reps||''}" placeholder="${tm?'Sek':'Wdh'}" onchange="updSet(${idx},${si},'reps',this.value)">
       <button class="done-btn${s.done?' done':''}" onclick="togDone(${idx},${si})">${s.done?'✓':'○'}</button>
       <button class="del-set" onclick="delSet(${idx},${si})" title="Satz löschen">✕</button>
@@ -2103,6 +2103,8 @@ function startSessTimer() {
 
 // PAUSE TIMER
 function startPause(sec) {
+  // Tastatur schließen: sonst sitzt das Pausenfenster hinter ihr und ist unsichtbar
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e) {}
   clearInterval(pauseIv);
   pauseTotal = sec;
   pauseLeft = sec;
